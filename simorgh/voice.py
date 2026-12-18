@@ -1,23 +1,23 @@
-"""Push-to-talk voice lane: hotkey -> record mic -> Gemini STT -> agent loop.
+"""Push-to-talk voice lane: hotkey -> record mic -> STT -> agent loop.
 
 The light version of the streaming-voice pattern from the prior-art study:
 no streaming, no second brain — one hotkey toggles recording, the utterance
-is transcribed by the same API key the agent already uses (inline audio on
-the generativelanguage REST API), and the transcript is fed to the existing
-`Agent.run` loop unchanged. Nothing here touches the OS input; the safety
-layer (failsafe corner, kill switch, action gate) stays exactly as strict.
+is transcribed through the user's own OpenAI-compatible endpoint (the same
+base URL, key and quota pool the agent loop already uses), and the transcript
+is fed to the existing `Agent.run` loop unchanged. Nothing here touches the
+OS input; the safety layer (failsafe corner, kill switch, action gate) stays
+exactly as strict.
 
 Config (all optional, via .env):
   SIMORGH_VOICE_HOTKEY  pynput GlobalHotKeys combo, default "<ctrl>+<shift>+<space>"
-  SIMORGH_VOICE_MODEL   STT model, default "gemini-flash-latest"
+  SIMORGH_VOICE_MODEL   STT model, defaults to SIMORGH_MODEL — must accept
+                        audio input (Google's OpenAI-compat layer does).
 """
 
 import base64
 import io
-import json
 import os
 import time
-import urllib.request
 import wave
 
 from rich.console import Console
@@ -71,48 +71,45 @@ def record(max_seconds: float = MAX_SECONDS) -> "object | None":
 
 
 def transcribe(config, wav: bytes) -> str:
-    """Send WAV audio inline to Gemini and return the transcript text.
-    Retries flaky connections; returns '' on hard failure (caller shows a
+    """Transcribe WAV audio through the user's own OpenAI-compatible endpoint
+    (audio content parts). Verified working on Google's compatibility layer;
+    uses the same endpoint/key/quota pool as the agent loop itself.
+    Retries flaky links; returns '' on hard failure (caller shows a
     plain-language message)."""
-    import urllib.error
+    from openai import OpenAI
 
-    model = os.environ.get("SIMORGH_VOICE_MODEL", "gemini-flash-lite-latest")
-    url = (f"https://generativelanguage.googleapis.com/v1beta/models/{model}"
-           f":generateContent?key={config.api_key}")
-    body = {
-        "contents": [{
-            "parts": [
-                {"text": TRANSCRIBE_PROMPT},
-                {"inline_data": {"mime_type": "audio/wav", "data": base64.b64encode(wav).decode()}},
-            ],
-        }],
-        "generationConfig": {"temperature": 0.0, "maxOutputTokens": 512},
-    }
+    model = os.environ.get("SIMORGH_VOICE_MODEL", "") or config.model
+    client = OpenAI(api_key=config.api_key, base_url=config.base_url,
+                    timeout=60, max_retries=2)
+    b64 = base64.b64encode(wav).decode()
     last_err = ""
     for attempt in range(3):
-        req = urllib.request.Request(
-            url, data=json.dumps(body).encode("utf-8"),
-            headers={"Content-Type": "application/json"})
         try:
-            with urllib.request.urlopen(req, timeout=60) as resp:
-                data = json.loads(resp.read().decode("utf-8"))
-            parts = data["candidates"][0]["content"]["parts"]
-            return "".join(p.get("text", "") for p in parts).strip()
-        except urllib.error.HTTPError as e:
-            detail = ""
-            try:
-                detail = json.loads(e.read().decode("utf-8")).get("error", {}).get("message", "")
-            except Exception:
-                pass
-            if e.code == 429:
+            r = client.chat.completions.create(
+                model=model,
+                messages=[{
+                    "role": "user",
+                    "content": [
+                        {"type": "text", "text": TRANSCRIBE_PROMPT},
+                        {"type": "input_audio",
+                         "input_audio": {"data": b64, "format": "wav"}},
+                    ],
+                }],
+                temperature=0.0,
+                max_tokens=512,
+            )
+            return (r.choices[0].message.content or "").strip()
+        except Exception as e:
+            err = str(e)
+            if "429" in err:
                 console.print("[yellow]API quota exhausted (429) — free-tier limits reset daily; "
                               "or use the text CLI meanwhile.[/]")
                 return ""
-            last_err = f"HTTP {e.code}: {detail[:120]}"
-        except Exception as e:
-            last_err = f"{type(e).__name__}: {e}"[:120]
+            last_err = f"{type(e).__name__}: {e}"[:140]
         time.sleep(1.5 * (attempt + 1))
     console.print(f"[yellow]transcription failed after 3 tries: {last_err}[/]")
+    console.print("[dim]note: the STT model must accept audio input — set "
+                  "SIMORGH_VOICE_MODEL to an audio-capable model on your provider.[/]")
     return ""
 
 
