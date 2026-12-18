@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <radialGradient id="badgeA" cx="50%" cy="35%" r="85%">
+      <stop offset="0%" stop-color="#22427E"/>
+      <stop offset="55%" stop-color="#13264C"/>
+      <stop offset="100%" stop-color="#080F22"/>
+    </radialGradient>
+    <linearGradient id="featherA" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0%" stop-color="#0E7C77"/>
+      <stop offset="55%" stop-color="#2BB8AC"/>
+      <stop offset="100%" stop-color="#9FF2E5"/>
+    </linearGradient>
+    <linearGradient id="featherB" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0%" stop-color="#0A5E60"/>
+      <stop offset="55%" stop-color="#22A39C"/>
+      <stop offset="100%" stop-color="#7FE7DA"/>
+    </linearGradient>
+    <linearGradient id="featherC" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0%" stop-color="#0C4E60"/>
+      <stop offset="55%" stop-color="#1A7F8C"/>
+      <stop offset="100%" stop-color="#5FCDD4"/>
+    </linearGradient>
+    <linearGradient id="goldA" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#FFE9A8"/>
+      <stop offset="55%" stop-color="#F0B84E"/>
+      <stop offset="100%" stop-color="#B8791E"/>
+    </linearGradient>
+    <radialGradient id="auraA" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#3FE0D0" stop-opacity="0.3"/>
+      <stop offset="100%" stop-color="#3FE0D0" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <circle cx="256" cy="256" r="240" fill="url(#badgeA)"/>
+  <circle cx="256" cy="256" r="226" fill="none" stroke="#E8B84B" stroke-opacity="0.5" stroke-width="2.5"/>
+  <ellipse cx="256" cy="260" rx="180" ry="195" fill="url(#auraA)"/>
+
+  <!-- ===== WING: five individual feathers ===== -->
+  <g>
+    <!-- feather 1 (longest, top) -->
+    <path d="M285 235 Q 250 130 160 62 Q 200 150 262 248 Z" fill="url(#featherA)"/>
+    <path d="M285 235 Q 245 140 168 72" stroke="#E8B84B" stroke-width="2" fill="none" stroke-opacity="0.6"/>
+    <!-- feather 2 -->
+    <path d="M283 245 Q 215 165 100 128 Q 175 205 258 258 Z" fill="url(#featherB)"/>
+    <path d="M283 245 Q 210 172 108 134" stroke="#E8B84B" stroke-width="1.8" fill="none" stroke-opacity="0.5"/>
+    <!-- feather 3 -->
+    <path d="M280 253 Q 200 210 92 210 Q 170 260 254 266 Z" fill="url(#featherC)"/>
+    <path d="M280 253 Q 200 214 100 212" stroke="#E8B84B" stroke-width="1.6" fill="none" stroke-opacity="0.45"/>
+    <!-- feather 4 -->
+    <path d="M278 262 Q 205 250 118 296 Q 192 306 254 274 Z" fill="url(#featherB)" fill-opacity="0.9"/>
+    <!-- feather 5 -->
+    <path d="M277 270 Q 220 282 165 330 Q 225 318 258 282 Z" fill="url(#featherC)" fill-opacity="0.75"/>
+  </g>
+
+  <!-- ===== BODY + neck ===== -->
+  <path d="M338 162
+           C 328 200 308 230 280 252
+           C 252 274 234 300 226 332
+           C 262 326 290 306 308 278
+           C 326 250 336 208 338 162 Z"
+        fill="url(#featherA)"/>
+  <!-- belly highlight -->
+  <path d="M325 185 Q 305 240 270 275" stroke="#DFFCF6" stroke-opacity="0.5" stroke-width="3" fill="none" stroke-linecap="round"/>
+
+  <!-- ===== HEAD ===== -->
+  <circle cx="345" cy="150" r="21" fill="url(#featherA)"/>
+  <path d="M360 143 L392 155 L358 163 Z" fill="url(#goldA)"/>
+  <circle cx="350" cy="145" r="5" fill="#0B1830"/>
+  <circle cx="352" cy="143" r="1.8" fill="#FFE9A8"/>
+  <!-- plume: one flowing curl back -->
+  <path d="M334 134 Q 318 108 292 100 Q 318 96 336 122 Q 342 130 340 138 Z" fill="url(#goldA)"/>
+
+  <!-- ===== TAIL: 7 flowing strands with curl ===== -->
+  <g fill="none" stroke-linecap="round">
+    <path d="M232 320 Q 160 370 120 380 Q 105 382 100 372" stroke="url(#featherB)" stroke-width="10"/>
+    <path d="M236 328 Q 175 392 138 408 Q 122 414 114 404" stroke="url(#featherA)" stroke-width="10"/>
+    <path d="M240 336 Q 196 412 166 436 Q 152 446 142 440" stroke="url(#goldA)"  stroke-width="9"/>
+    <path d="M245 344 Q 220 424 198 452 Q 186 466 174 462" stroke="url(#featherB)" stroke-width="9" stroke-opacity="0.95"/>
+    <path d="M250 350 Q 246 428 232 462 Q 224 478 212 476" stroke="url(#featherC)" stroke-width="8" stroke-opacity="0.9"/>
+    <path d="M254 350 Q 272 416 272 456 Q 272 470 262 474" stroke="url(#featherA)" stroke-width="7" stroke-opacity="0.8"/>
+    <path d="M258 348 Q 298 400 320 434 Q 328 446 320 452" stroke="url(#goldA)" stroke-width="6" stroke-opacity="0.85"/>
+  </g>
+
+  <!-- cursor at wing tip -->
+  <g transform="translate(152 56) rotate(-18) scale(2.5)">
+    <path d="M0 0 L0 16 L4.6 12.5 L7.3 18.5 L9.5 17.5 L6.8 11.6 L12 11 Z" fill="url(#goldA)"/>
+  </g>
+</svg>

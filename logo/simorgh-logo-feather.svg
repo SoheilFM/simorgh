@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <radialGradient id="badgeB" cx="50%" cy="35%" r="85%">
+      <stop offset="0%" stop-color="#22427E"/>
+      <stop offset="55%" stop-color="#13264C"/>
+      <stop offset="100%" stop-color="#080F22"/>
+    </radialGradient>
+    <linearGradient id="vaneL" x1="0" y1="1" x2="1" y2="0">
+      <stop offset="0%" stop-color="#0A5457"/>
+      <stop offset="55%" stop-color="#1E9C96"/>
+      <stop offset="100%" stop-color="#5FCDD4"/>
+    </linearGradient>
+    <linearGradient id="vaneR" x1="1" y1="1" x2="0" y2="0">
+      <stop offset="0%" stop-color="#0E7C77"/>
+      <stop offset="55%" stop-color="#2BB8AC"/>
+      <stop offset="100%" stop-color="#9FF2E5"/>
+    </linearGradient>
+    <linearGradient id="shaftB" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0%" stop-color="#B8791E"/>
+      <stop offset="100%" stop-color="#FFE9A8"/>
+    </linearGradient>
+    <radialGradient id="eyeRim" cx="50%" cy="45%" r="60%">
+      <stop offset="0%" stop-color="#0B1830"/>
+      <stop offset="70%" stop-color="#16355E"/>
+      <stop offset="100%" stop-color="#22427E"/>
+    </radialGradient>
+    <radialGradient id="auraB" cx="50%" cy="45%" r="50%">
+      <stop offset="0%" stop-color="#3FE0D0" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#3FE0D0" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <circle cx="256" cy="256" r="240" fill="url(#badgeB)"/>
+  <circle cx="256" cy="256" r="226" fill="none" stroke="#E8B84B" stroke-opacity="0.5" stroke-width="2.5"/>
+  <ellipse cx="256" cy="256" rx="150" ry="200" fill="url(#auraB)"/>
+
+  <!-- ===== FEATHER ===== -->
+  <!-- left vane -->
+  <path d="M256 452 C 190 400 140 320 148 220 C 152 160 178 108 226 66
+           C 218 124 212 192 222 262 C 230 322 246 392 260 448 Z" fill="url(#vaneL)"/>
+  <!-- right vane -->
+  <path d="M262 452 C 322 405 366 330 358 225 C 353 162 326 104 272 60
+           C 284 120 290 192 280 264 C 272 324 262 392 256 448 Z" fill="url(#vaneR)"/>
+
+  <!-- barbs: thin curved strokes on both vanes -->
+  <g stroke="#0B1830" stroke-opacity="0.35" stroke-width="1.4" fill="none">
+    <path d="M250 420 Q 205 370 178 300"/>
+    <path d="M248 370 Q 200 320 172 250"/>
+    <path d="M244 320 Q 196 270 170 200"/>
+    <path d="M240 270 Q 196 220 172 150"/>
+    <path d="M236 220 Q 198 170 180 105"/>
+    <path d="M234 170 Q 202 120 190 70"/>
+  </g>
+  <g stroke="#0B1830" stroke-opacity="0.3" stroke-width="1.4" fill="none">
+    <path d="M262 420 Q 305 372 330 300"/>
+    <path d="M264 370 Q 312 322 338 252"/>
+    <path d="M268 320 Q 316 272 342 202"/>
+    <path d="M272 270 Q 318 222 344 152"/>
+    <path d="M276 220 Q 318 172 342 106"/>
+    <path d="M278 170 Q 314 124 336 72"/>
+  </g>
+
+  <!-- shaft (rachis) -->
+  <path d="M258 452 Q 252 300 250 220 Q 248 130 254 62" fill="none" stroke="url(#shaftB)" stroke-width="6" stroke-linecap="round"/>
+
+  <!-- ===== peacock eye at the top ===== -->
+  <ellipse cx="255" cy="152" rx="56" ry="70" fill="url(#eyeRim)"/>
+  <ellipse cx="255" cy="152" rx="56" ry="70" fill="none" stroke="url(#shaftB)" stroke-width="4" stroke-opacity="0.9"/>
+  <ellipse cx="255" cy="152" rx="36" ry="48" fill="#2BB8AC" fill-opacity="0.85"/>
+  <ellipse cx="255" cy="152" rx="17" ry="26" fill="#0B1830"/>
+
+  <!-- cursor inside the eye -->
+  <g transform="translate(245 136) rotate(8) scale(1.8)">
+    <path d="M0 0 L0 16 L4.6 12.5 L7.3 18.5 L9.5 17.5 L6.8 11.6 L12 11 Z" fill="url(#shaftB)"/>
+  </g>
+
+  <!-- sparkle -->
+  <g fill="#FFE9A8">
+    <path d="M172 96 l3.5 9 9 3.5 -9 3.5 -3.5 9 -3.5 -9 -9 -3.5 9 -3.5 Z" opacity="0.9"/>
+    <path d="M332 200 l2.6 6.6 6.6 2.6 -6.6 2.6 -2.6 6.6 -2.6 -6.6 -6.6 -2.6 6.6 -2.6 Z" opacity="0.7"/>
+  </g>
+</svg>

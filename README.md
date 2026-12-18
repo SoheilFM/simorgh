@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="logo/simorgh-logo.svg" width="160" alt="Simorgh logo">
+</p>
+
 # Simorgh 🦅
 
 **An open-source desktop agent — see your screen, say one word, watch it happen.**
