@@ -16,6 +16,7 @@ BANNER = (
     '  python -m simorgh "<task>"      run a task on your real desktop\n'
     '  python -m simorgh guide "<task>"  show the plan as on-screen overlays — no input is sent\n'
     "  python -m simorgh demo          scripted demo — no key, no network, no input\n"
+    "  python -m simorgh voice         push-to-talk voice control (hotkey: ctrl+shift+space)\n"
     "  python -m simorgh doctor        check your setup in plain words\n"
     "  python -m simorgh setkey        store your API key DPAPI-encrypted (no plaintext .env)\n\n"
     "[bold]Safety:[/] move your mouse to the top-left corner to abort instantly."
@@ -53,6 +54,11 @@ def main() -> None:
     if args[0] == "doctor":
         from .doctor import run as doctor_run
         doctor_run()
+        return
+
+    if args[0] == "voice":
+        from .voice import run as voice_run
+        voice_run()
         return
 
     if args[0] == "setkey":

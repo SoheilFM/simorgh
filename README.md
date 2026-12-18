@@ -38,6 +38,23 @@ python -m simorgh demo      # scripted walkthrough — no key, no network, no in
 python -m simorgh doctor    # plain-language checks of your setup (incl. one live ping)
 ```
 
+## Voice control (push-to-talk)
+
+```bash
+python -m simorgh voice
+```
+
+Press **Ctrl+Shift+Space** to start recording, press again to send. The
+utterance is transcribed by your own provider key and fed straight into the
+normal agent loop — the same safety layer applies (failsafe corner, kill
+switch, action gate). Say **exit** (or خروج) to quit.
+
+- Works in Persian and English (speech-to-text handles both; typing is
+  unicode-safe).
+- Hotkey is configurable: `SIMORGH_VOICE_HOTKEY="<ctrl>+<alt>+v"` in `.env`.
+- STT model defaults to `gemini-flash-lite-latest`; override with
+  `SIMORGH_VOICE_MODEL` (any model on your key that accepts audio).
+
 ## How it works
 
 ```
@@ -114,7 +131,7 @@ python -m simorgh "نوت‌پد را باز کن و بنویس سلام از س
 - [ ] Accessibility-tree perception (fast, zero-model locating)
 - [ ] Streaming line-grammar execution (act while the model is still writing)
 - [ ] Overlay HUD showing the agent's plan on-screen
-- [ ] Voice input
+- [x] Voice input (push-to-talk: `python -m simorgh voice`)
 - [ ] Interrupt & re-direct mid-task
 - [ ] Approval mode for sensitive actions (sandbox)
 - [ ] Local-model support (Ollama) and a small local "decider" for fast judgments

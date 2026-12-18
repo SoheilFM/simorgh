@@ -83,6 +83,21 @@ def run() -> None:
         "on macOS grant Screen Recording to your terminal/app; on Linux use X11",
     ))
 
+    for mod in ("pynput", "sounddevice", "numpy"):
+        results.append(_check(
+            f"voice package {mod}", lambda m=mod: (import_module(m) is not None, "importable"),
+            "run: pip install -r requirements.txt",
+        ))
+
+    def _mic():
+        import sounddevice as sd
+        devices = [d for d in sd.query_devices() if d.get("max_input_channels", 0) > 0]
+        return bool(devices), f"{len(devices)} input device(s)" if devices else "none found"
+    results.append(_check(
+        "microphone", _mic,
+        "connect a microphone (or ignore this if you only use the text CLI)",
+    ))
+
     failing = results.count(False)
     console.print(f"\n[bold]{len(results) - failing}/{len(results)} checks passed."
                   + ("  Fix the FAILs above (or run the demo: python -m simorgh demo).[/]"
