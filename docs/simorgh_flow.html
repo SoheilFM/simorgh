@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>سیمرغ — نحوه‌ی کار (فلوچارت)</title>
+<style>
+  :root{
+    --bg:#0d1220; --panel:#141b2e; --panel2:#1a2338; --line:#2a3652;
+    --txt:#e8edf7; --dim:#93a1bd; --cyan:#4fd6ff; --green:#5ce690;
+    --amber:#ffcf5c; --red:#ff6b81; --violet:#b48cff; --pink:#ff7ac2;
+  }
+  *{box-sizing:border-box; margin:0; padding:0}
+  body{background:var(--bg); color:var(--txt); font-family:"Segoe UI",Tahoma,Vazirmatn,sans-serif; padding:28px 18px 60px; line-height:1.75}
+  .wrap{max-width:1060px; margin:0 auto}
+  h1{font-size:1.9rem; text-align:center; color:var(--cyan)}
+  h1 .w{color:var(--amber)}
+  .sub{text-align:center; color:var(--dim); margin:6px 0 26px; font-size:.95rem}
+  h2{font-size:1.15rem; color:var(--violet); margin:34px 0 14px; border-right:4px solid var(--violet); padding-right:10px}
+  .node{background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:12px 16px; margin:0 auto; width:100%; max-width:640px}
+  .node b{color:var(--cyan)}
+  .node .code{font-family:Consolas,monospace; font-size:.82rem; color:var(--dim); direction:ltr; text-align:left; display:block; margin-top:4px}
+  .arrow{width:2px; height:26px; background:var(--line); margin:0 auto; position:relative}
+  .arrow::after{content:""; position:absolute; bottom:-1px; right:-4px; border:5px solid transparent; border-top-color:var(--line)}
+  .lbl{color:var(--amber); font-size:.8rem; text-align:center; margin:2px 0}
+  .row2{display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-top:10px}
+  @media (max-width:760px){.row2{grid-template-columns:1fr}}
+  .card{background:var(--panel2); border:1px solid var(--line); border-radius:12px; padding:14px 16px}
+  .card h3{font-size:.98rem; margin-bottom:8px}
+  .card.c-cyan h3{color:var(--cyan)} .card.c-green h3{color:var(--green)}
+  .card.c-amber h3{color:var(--amber)} .card.c-red h3{color:var(--red)}
+  .card.c-violet h3{color:var(--violet)} .card.c-pink h3{color:var(--pink)}
+  ul{list-style:none}
+  li{padding-right:18px; position:relative; font-size:.9rem; margin:5px 0}
+  li::before{content:"◂"; position:absolute; right:0; color:var(--cyan)}
+  .loopbox{border:2px dashed var(--cyan); border-radius:16px; padding:18px 16px 22px; position:relative}
+  .loopbox .tag{position:absolute; top:-13px; right:24px; background:var(--cyan); color:#04121c; font-weight:700; border-radius:20px; padding:2px 14px; font-size:.8rem}
+  .loopbox.n{border-color:var(--violet)} .loopbox.n .tag{background:var(--violet); color:#12082a}
+  .split{display:grid; grid-template-columns:1fr 1fr; gap:18px; margin-top:10px}
+  @media (max-width:760px){.split{grid-template-columns:1fr}}
+  .branch{border-radius:12px; padding:4px 0}
+  .b-green{border:2px solid var(--green)} .b-red{border:2px solid var(--red)}
+  .b-head{text-align:center; font-weight:700; font-size:.85rem; padding:6px}
+  .b-green .b-head{color:var(--green)} .b-red .b-head{color:var(--red)}
+  .pill{display:inline-block; border-radius:20px; padding:1px 10px; font-size:.78rem; margin:2px; border:1px solid var(--line); background:var(--panel)}
+  .timeline{display:flex; gap:10px; flex-wrap:wrap; margin-top:8px}
+  .tl{flex:1; min-width:150px; background:var(--panel2); border:1px solid var(--line); border-radius:10px; padding:10px; font-size:.85rem}
+  .tl .n{color:var(--amber); font-weight:700}
+  .tl .t{color:var(--dim); font-size:.78rem}
+  .legend{color:var(--dim); font-size:.82rem; margin-top:6px}
+  code{font-family:Consolas,monospace; direction:ltr; unicode-bidi:embed; background:#0a0f1c; border:1px solid var(--line); border-radius:6px; padding:0 5px; font-size:.83rem; color:var(--cyan)}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<h1>🦅 سیمرغ <span class="w">—</span> از دستور تا نتیجه</h1>
+<p class="sub">عامل دسکتاپ متن‌باز، فارسی‌اول — فلوچارت دقیقِ مطابق کد</p>
+
+<h2>۱) شروع</h2>
+<div class="node"><b>ترمینال:</b> <span class="code">python -m simorgh "&lt;task&gt;"</span>
+کاربر فقط متنِ کار را می‌دهد (فارسی یا هر زبانی). کلید API فقط از <code>.env</code> خوانده می‌شود و هرگز چاپ نمی‌شود.</div>
+<div class="arrow"></div>
+<div class="node"><b>بارگذاری پیکربندی</b> — <code>config.py</code>
+<span class="code">SIMORGH_API_KEY · BASE_URL · MODEL · VERIFY_MODEL · MAX_STEPS · SCREENSHOT_WIDTH · UIA</span></div>
+<div class="arrow"></div>
+
+<h2>۲) حلقه‌ی اصلی</h2>
+<div class="loopbox">
+  <span class="tag">تا MAX_STEPS (پیش‌فرض ۲۵) — هر لحظه قابل توقف</span>
+
+  <div class="node"><b>نگهبان خطر</b> — اگر فعال شده باشد، پایان فوری
+  <span class="code">Esc ×۲ (KillSwitch) · ماوس در گوشه‌ی بالا-چپ (FAILSAFE)</span></div>
+  <div class="lbl">↓</div>
+
+  <div class="node"><b>ادراک دوگانه‌ی صفحه</b>
+  <span class="code">mss grab → resize (پیش‌فرض ۱۲۸۰px) → JPEG q60</span>
+  + لیست معنایی کنترل‌های UIA پنجره‌ی فعال به‌صورت متن
+  <span class="code">Button 'Close Tab' rect=(399,97,439,127) …</span></div>
+  <div class="lbl">↓ اسکرین‌شات‌های قدیمی هرس می‌شوند — فقط آخرین تصویر در زمینه می‌ماند (صرفه‌ی توکن)</div>
+
+  <div class="node"><b>فراخوانی مدل</b> با backoff
+  <span class="code">۴ تلاش · خطای گذرا (503/429/timeout) → صبر ۱۰/۲۰/۳۰ ثانیه → تلاش مجدد</span></div>
+  <div class="lbl">↓ خروجی = JSON اکشن‌ها (تنها یا دسته‌ای)</div>
+
+  <div class="node"><b>تجزیه و نرمال‌سازی</b>
+  <span class="code">extract JSON → نرمال به لیست → سقف MAX_BATCH → نامعتبر؟ پیام اصلاح و ادامه‌ی حلقه</span></div>
+  <div class="lbl">↓</div>
+
+  <div class="split">
+    <div class="branch b-red">
+      <div class="b-head">✋ دروازه‌ی ایمنی — قبل از هر اجرا</div>
+      <ul style="padding:6px 14px 10px">
+        <li>پِی‌داِین متن تخریبی (rm، format، reg delete، taskkill /f، …) → <b style="color:var(--red)">رد</b></li>
+        <li>کلید ترکیبی خطرناک → <b style="color:var(--red)">رد</b></li>
+        <li>۳ ردِ پشت‌سرهم → توقف کامل با پیام صادقانه</li>
+      </ul>
+    </div>
+    <div class="branch b-green">
+      <div class="b-head">🛡️ گارد هدف کهنه — فقط برای کلیک</div>
+      <ul style="padding:6px 14px 10px">
+        <li>لحظه‌ی اجرا، ناحیه‌ی هدف دوباره کپچر می‌شود</li>
+        <li>اگر با فریمی که مدل دیده فرق کند (میانگین دیف > ۱۲) → <b style="color:var(--green)">لغو کلیک کور، رصد مجدد</b></li>
+      </ul>
+    </div>
+  </div>
+  <div class="lbl">↓ سالم بود؟</div>
+
+  <div class="node"><b>اجرای دسته‌ای از طریق لایه‌ی خودِ سیمرغ</b>
+  <ul style="padding:6px 14px 2px; margin-top:6px">
+    <li><b>open</b> — اجرای برنامه از طریق OS + انتظار برای فوکوس واقعی کیبورد (رسید: وجود پروسه تأیید می‌شود)</li>
+    <li><b>type</b> — تایپ یونیکد فارسی/RTL با SendInput نویسه‌به‌نویسه (فاصله ۱۵ms، <code>\n</code>→VK_RETURN، شمارش پذیرش رویدادها در رسید)</li>
+    <li><b>clipboard_type</b> — جایگزین paste در صورت شکست type</li>
+    <li><b>key · scroll · drag · wait · click</b> — از طریق pyautogui/SendInput</li>
+    <li><b>overlay_point · overlay_text</b> — نشانگر کوتاه‌عمر روی صفحه برای انسانی که تماشا می‌کند (۱.۶ ثانیه، محض توضیح)</li>
+  </ul></div>
+  <div class="lbl">↓ رسید هر اکشن چاپ و مخفی‌سازی اهمار می‌شود (redact)</div>
+
+  <div class="node"><b>انتظار برای تغییر واقعی صفحه</b> + بازخورد به مدل
+  <span class="code">"screen changed / did NOT change after actions"</span></div>
+  <div class="lbl">↺ برگشت به «ادراک دوگانه» با تصویر تازه</div>
+</div>
+
+<h2>۳) پایان‌بندی — اعلان done هرگز حرف آخر را نمی‌زند</h2>
+<div class="split">
+  <div class="branch b-green">
+    <div class="b-head">ادعای done</div>
+    <div class="node" style="max-width:none; border:none; background:transparent">
+      بازخوانی مستقل: یک اسکرین‌شات تازه + مدلِ قوی‌ترِ جدا
+      <span class="code">SIMORGH_VERIFY_MODEL (پیش‌فرض قوی‌تر از مدل حلقه)</span>
+      حکم می‌دهد: <b style="color:var(--green)">VERDICT: ok</b> یا <b style="color:var(--red)">fail</b>
+    </div>
+  </div>
+  <div class="branch b-red">
+    <div class="b-head">fail شد؟</div>
+    <div class="node" style="max-width:none; border:none; background:transparent">
+      ادعا <b style="color:var(--red)">رد</b> می‌شود؛ بازخوردِ متنِ بازخوانی به مدل برگشت داده
+      می‌شود و حلقه ادامه پیدا می‌کند تا صفحه واقعاً درست شود — حداکثر <b>۲ دور اصلاحی</b>.
+    </div>
+  </div>
+</div>
+<div class="arrow"></div>
+<div class="node"><b>نتیجه‌ی نهایی</b> = خلاصه + <code>[verification]</code> + جدول زمانی هر دور (ms/ثانیه) — با رسید، نه ادعا</div>
+
+
+<h2>۴) موتور اعتماد — قبل از اجازه دادن به هیچ‌چیز</h2>
+<div class="row2">
+  <div class="card c-green"><h3>demo</h3><ul><li>بدون کلید، بدون شبکه، بدون ورودی به OS</li><li>پروایدر جعلی + اسکرین‌شات آزمایشی → کل حلقه از درون قابل دیدن است</li></ul></div>
+  <div class="card c-cyan"><h3>doctor</h3><ul><li>۱۰ بررسی ساده: نسخه/ویندوز، .env و کلید، اتصال مدل، کپچر صفحه، ورودی‌ها…</li><li>هر بررسی یک رفع‌وخرابی به زبان آدمیزاد</li></ul></div>
+  <div class="card c-amber"><h3>dry-run</h3><ul><li>همه‌چیز واقعی به‌جز اجرای اکشن‌ها</li><li>«would click / would type» — تمرین بدون ریسک</li></ul></div>
+  <div class="card c-red"><h3>نردبان ایمنی همیشه روشن</h3><ul><li>FAILSAFE گوشه‌ی صفحه · Esc×۲ · دروازه‌ی ممنوعه · سقف دور · همارزِ اهمار</li><li>کلید فقط در .env (git-ignored) — در خروجی‌ها همیشه مخفی</li></ul></div>
+</div>
+
+<h2>۵) یک اجرای واقعی — تایم‌لاین</h2>
+<div class="node"><b>دستور:</b> «باز کن نوت‌پد را و فقط این عبارت را داخلش بنویس: سیمرغ بال بال می‌زند»</div>
+<div class="timeline">
+  <div class="tl"><div class="n">دور ۱ · open</div>اجرای notepad + انتظار فوکوس <div class="t">~۴.۶s</div></div>
+  <div class="tl"><div class="n">دور ۲ · click + type</div>کلیک ناحیه‌ی متن، سپس SendInput یونیکد «سیمرغ بال بال می‌زند» (۲۰ نویسه، همه پذیرفته) <div class="t">~۳.۵s</div></div>
+  <div class="tl"><div class="n">دور ۳ · done</div>مدل متن را در اسکرین‌شات می‌بیند → بازخوانی مستقل → <span style="color:var(--green)">ok</span> <div class="t">~۲.۲s</div></div>
+  <div class="tl"><div class="n">حقیقت زمینی</div>عنوان پنجره: <code>*سیمرغ بال بال می‌زند - Notepad</code> — عیناً و بدون تکرار <div class="t">مجموع ~۱۰s</div></div>
+</div>
+
+<p class="legend" style="text-align:center; margin-top:30px">
+  سیمرغ — عامل دسکتاپ متن‌باز · اجرای محلی + مدل ابری · مختصات در فضای اسکرین‌شات · همه‌ی اعداد این صفحه از تست‌های زنده است
+</p>
+</div>
+</body>
+</html>
