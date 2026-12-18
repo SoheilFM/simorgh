@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="logo/simorgh-logo.svg" width="160" alt="Simorgh logo">
+  <img src="logo/simorgh-mark.svg" width="160" alt="Simorgh logo">
 </p>
 
 # Simorgh 🦅
