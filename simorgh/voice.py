@@ -19,6 +19,7 @@ import io
 import os
 import time
 import wave
+from collections import deque
 
 from rich.console import Console
 
@@ -27,6 +28,11 @@ console = Console()
 SAMPLE_RATE = 16000        # mono 16-bit — all STT models are happy with this
 MAX_SECONDS = 30
 MIN_ENERGY = 120.0         # mean abs sample below this = silence, skip STT
+SPEECH_RMS = float(os.environ.get("SIMORGH_VOICE_RMS", "500"))
+                           # live RMS above this counts as speech; mic-gain dependent
+SILENCE_MS = float(os.environ.get("SIMORGH_VOICE_SILENCE_MS", "1200"))
+                           # this much trailing silence ends the utterance (auto-send)
+MIN_SPEECH_MS = 300        # shorter than this = not a real utterance
 TRANSCRIBE_PROMPT = (
     "Transcribe the speech in this audio recording exactly as spoken. "
     "Output ONLY the transcript text — no labels, no comments, no quotes. "
@@ -45,24 +51,47 @@ def _wav_bytes(frames) -> bytes:
     return buf.getvalue()
 
 
-def record(max_seconds: float = MAX_SECONDS) -> "object | None":
-    """Record from the default microphone until stop_event is set (or timeout).
-    Returns a 1-D int16 numpy array, or None when nothing usable was captured."""
+def record(max_seconds: float = MAX_SECONDS, silence_ms: float = SILENCE_MS) -> "object | None":
+    """Record from the default microphone with a live voice-activity gate:
+    capture starts when speech is heard and auto-stops after `silence_ms` of
+    trailing silence (or the hotkey / max_seconds ends it early). Returns a
+    1-D int16 numpy array, or None when no real utterance was captured."""
     import numpy as np
     import sounddevice as sd
 
     stop = {"stop": False}
+    speech_started = False
+    state = {"silent_ms": 0.0, "spoken_ms": 0.0}
     chunks: list = []
+    preroll = deque(maxlen=10)  # ~0.6 s kept so the first word is never clipped
 
     def callback(indata, frames, t, status):
-        chunks.append(indata.copy())
+        nonlocal speech_started
+        block_ms = frames / SAMPLE_RATE * 1000
+        rms = float(np.sqrt(np.mean(indata.astype(np.float32) ** 2)))
+        if not speech_started:
+            preroll.append(indata.copy())
+            if rms >= SPEECH_RMS:            # speech begins
+                speech_started = True
+                chunks.extend(preroll)
+                preroll.clear()
+                state["spoken_ms"] += block_ms
+        else:
+            chunks.append(indata.copy())
+            if rms >= SPEECH_RMS:
+                state["spoken_ms"] += block_ms
+                state["silent_ms"] = 0.0
+            else:
+                state["silent_ms"] += block_ms
+                if state["silent_ms"] >= silence_ms:   # they stopped talking
+                    stop["stop"] = True
 
     with sd.InputStream(samplerate=SAMPLE_RATE, channels=1, dtype="int16",
                         blocksize=1024, callback=callback):
         t0 = time.time()
         while not stop["stop"] and time.time() - t0 < max_seconds:
             time.sleep(0.05)
-    if not chunks:
+    if not chunks or state["spoken_ms"] < MIN_SPEECH_MS:
         return None
     audio = np.concatenate(chunks)[:, 0]
     if float(np.mean(np.abs(audio.astype(np.int32)))) < MIN_ENERGY:
@@ -136,8 +165,9 @@ def run() -> None:
     agent: Agent | None = None
     console.print(
         f"[bold cyan]Simorgh voice[/] — push-to-talk\n"
-        f"  press [bold]{hotkey}[/] to start recording, press again to send\n"
-        f"  say [bold]exit[/] (or خروج) to quit · mouse to the top-left corner always aborts\n")
+        f"  press [bold]{hotkey}[/] and just talk — [bold]1.2 s of silence sends automatically[/]\n"
+        f"  (press the hotkey again to send early · say [bold]exit[/] or خروج to quit)\n"
+        f"  mouse to the top-left corner always aborts\n")
     try:
         while True:
             while not state["recording"]:
