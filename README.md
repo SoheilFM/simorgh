@@ -14,6 +14,17 @@ watch every step and can interrupt at any moment.
 > Named after the Simorgh: the wise bird of Persian mythology that sees
 > everything from above and guides the caravan.
 
+## Features
+
+- 🎙️ **Voice control** — push-to-talk in Persian or English; silence auto-sends
+  ([guide](docs/VOICE.md))
+- 👁️ **Real screen perception** — downscaled screenshots + Windows UIA control tree
+- ⚡ **Fast loop** — up to 3 safe actions per model call, unicode typing, stale-target protection
+- 🛡️ **Safety-first** — failsafe corner, Esc×2 kill switch, destructive-command gate,
+  independent done-verification
+- 🔐 **Local secrets** — API key DPAPI-encrypted; `.env` stays out of git
+- 🩺 **`doctor`** — plain-language setup checks, and a zero-key scripted demo
+
 ## How it works
 
 See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the full flow. In short:
